@@ -1,3 +1,4 @@
+
 #include "framework.h"
 #include "ShutdownTimer.h"
 
@@ -421,105 +422,6 @@ void DrawPanelContent(
     );
 }
 
-LRESULT CALLBACK DateTimePickerSubclassProc(
-    HWND hwnd,
-    UINT message,
-    WPARAM wParam,
-    LPARAM lParam,
-    UINT_PTR subclassId,
-    DWORD_PTR referenceData)
-{
-    if (message == WM_PAINT)
-    {
-        // Let the native date/time picker draw its frame and drop-down button first.
-        LRESULT result = DefSubclassProc(hwnd, message, wParam, lParam);
-
-        if (g_pickerFont)
-        {
-            SYSTEMTIME value{};
-            if (DateTime_GetSystemtime(hwnd, &value) == GDT_VALID)
-            {
-                wchar_t text[64]{};
-
-                if (GetDlgCtrlID(hwnd) == ID_DATE)
-                {
-                    swprintf_s(
-                        text, L"%02u.%02u.%04u",
-                        value.wDay, value.wMonth, value.wYear
-                    );
-                }
-                else if (GetDlgCtrlID(hwnd) == ID_TIME)
-                {
-                    swprintf_s(
-                        text, L"%02u:%02u",
-                        value.wHour, value.wMinute
-                    );
-                }
-
-                RECT client{};
-                GetClientRect(hwnd, &client);
-
-                // Reserve the native button area, but center the value
-                // relative to the complete control width.
-                int buttonWidth = GetSystemMetrics(SM_CXVSCROLL);
-                RECT textClip{
-                    1,
-                    1,
-                    client.right - buttonWidth,
-                    client.bottom - 1
-                };
-
-                RECT centeredRect = client;
-                InflateRect(&centeredRect, -1, -1);
-
-                HDC hdc = GetDC(hwnd);
-                if (hdc)
-                {
-                    int saved = SaveDC(hdc);
-
-                    IntersectClipRect(
-                        hdc,
-                        textClip.left,
-                        textClip.top,
-                        textClip.right,
-                        textClip.bottom
-                    );
-
-                    SetBkMode(hdc, OPAQUE);
-                    SetBkColor(hdc, GetSysColor(COLOR_WINDOW));
-                    SetTextColor(hdc, GetSysColor(COLOR_WINDOWTEXT));
-
-                    HGDIOBJ oldFont = SelectObject(hdc, g_pickerFont);
-
-                    // Clear only the text portion, then draw it centered
-                    // horizontally and vertically in the whole picker.
-                    RECT clearRect = textClip;
-                    FillRect(hdc, &clearRect, GetSysColorBrush(COLOR_WINDOW));
-
-                    DrawTextW(
-                        hdc,
-                        text,
-                        -1,
-                        &centeredRect,
-                        DT_CENTER | DT_VCENTER | DT_SINGLELINE
-                    );
-
-                    SelectObject(hdc, oldFont);
-                    RestoreDC(hdc, saved);
-                    ReleaseDC(hwnd, hdc);
-                }
-            }
-        }
-
-        return result;
-    }
-
-    if (message == WM_NCDESTROY)
-        RemoveWindowSubclass(hwnd, DateTimePickerSubclassProc, subclassId);
-
-    return DefSubclassProc(hwnd, message, wParam, lParam);
-}
-
 void DrawButton(const DRAWITEMSTRUCT* item)
 {
     if (!item || !item->hDC)
@@ -741,18 +643,9 @@ LRESULT CALLBACK WndProc(
             WM_SETFONT, (WPARAM)g_labelFont, TRUE
         );
 
-        // Apply the same larger font to both native date/time controls.
+        // Apply the larger font to both native date/time controls.
         SendMessageW(g_datePicker, WM_SETFONT, (WPARAM)g_pickerFont, TRUE);
         SendMessageW(g_timePicker, WM_SETFONT, (WPARAM)g_pickerFont, TRUE);
-
-        // Subclass the native controls so their displayed values can be
-        // painted in the exact center without changing their height or buttons.
-        SetWindowSubclass(
-            g_datePicker, DateTimePickerSubclassProc, ID_DATE, 0
-        );
-        SetWindowSubclass(
-            g_timePicker, DateTimePickerSubclassProc, ID_TIME, 0
-        );
 
         DateTime_SetFormat(g_datePicker, L"dd'.'MM'.'yyyy");
         DateTime_SetFormat(g_timePicker, L"HH':'mm");
@@ -1021,7 +914,7 @@ int WINAPI wWinMain(
         hInstance, MAKEINTRESOURCE(IDI_SHUTDOWNTIMER)
     );
     wc.hIconSm = LoadIconW(
-        hInstance, MAKEINTRESOURCE(IDI_SMALL)
+        hInstance, MAKEINTRESOURCE(IDI_SHUTDOWNTIMER)
     );
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
@@ -1042,7 +935,7 @@ int WINAPI wWinMain(
     HWND hwnd = CreateWindowExW(
         0,
         CLASS_NAME,
-        L"Shutdown Timer v1.0.0",
+        L"Shutdown Timer v1.0.1",
         WS_OVERLAPPED | WS_CAPTION |
         WS_SYSMENU | WS_MINIMIZEBOX,
         CW_USEDEFAULT,
