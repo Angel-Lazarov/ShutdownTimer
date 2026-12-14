@@ -18,9 +18,9 @@ No background service, account, or additional configuration is required.
 - **Lightweight** — Native Windows application written in C++.
 - **Standalone executables** — No separate Visual C++ Redistributable installation required.
 
-## Screenshots
+## Screenshot
 
-*Screenshots will be added in a future update.*
+![Shutdown Timer application](screenshots/screenshot.png)
 
 ## Download
 
