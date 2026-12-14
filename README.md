@@ -20,7 +20,9 @@ No background service, account, or additional configuration is required.
 
 ## Screenshot
 
-![Shutdown Timer application](screenshots/screenshot.png)
+<p align="center">
+  <img src="screenshots/screenshot.png" alt="Shutdown Timer application" width="600">
+</p>
 
 ## Download
 
@@ -40,11 +42,10 @@ Download the version that matches your Windows architecture and run the executab
 ## How to Use
 
 1. Launch `ShutdownTimer.exe`.
-2. Select the desired shutdown date.
-3. Select the desired shutdown time.
-4. Review the displayed scheduled shutdown time.
-5. Click **Start** to schedule the shutdown.
-6. Use **Cancel** if you want to abort the scheduled shutdown.
+2. Select the desired shutdown date and time.
+3. Review the scheduled shutdown time and live countdown.
+4. Click **Start** to schedule the shutdown.
+5. Click **Cancel** if you want to abort it.
 
 Once scheduled, Windows handles the shutdown independently. You can close the application without cancelling the scheduled operation.
 
@@ -71,11 +72,15 @@ Once scheduled, Windows handles the shutdown independently. You can close the ap
    git clone https://github.com/Angel-Lazarov/ShutdownTimer.git
    ```
 
-2. Open `ShutdownTimer.sln` in Visual Studio.
+2. Open `ShutdownTimer/ShutdownTimer.sln` in Visual Studio.
 3. Select the desired configuration:
    - `Release | Win32` for 32-bit builds.
    - `Release | x64` for 64-bit builds.
 4. Build the solution.
+
+## Feedback and Issues
+
+If you encounter a problem or have a suggestion, please [open an issue](https://github.com/Angel-Lazarov/ShutdownTimer/issues).
 
 ## License
 
